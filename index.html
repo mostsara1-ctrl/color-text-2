@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملون الذكي - النسخة الاحترافية</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Amiri&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body class="light-theme">
+
+<div class="app-layout">
+    <aside class="sidebar no-print">
+        <div class="brand">
+            <span class="brand-icon">✏️</span>
+            <h2>الملون الذكي</h2>
+        </div>
+
+        <div class="control-group">
+            <h3><i class="icon">⚙️</i> الإعدادات</h3>
+            <div class="field">
+                <label>نوع الخط</label>
+                <select id="fontFamily">
+                    <option value="'Tajawal'">خط تجوال</option>
+                    <option value="'Amiri'">خط أميري</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>الحجم: <span id="sizeLabel">60</span>px</label>
+                <input type="range" id="fontSize" min="20" max="150" value="60">
+            </div>
+            <div class="field">
+                <label>سرعة القراءة: <span id="speedLabel">1</span>x</label>
+                <input type="range" id="readSpeed" min="0.1" max="2" step="0.1" value="1">
+            </div>
+        </div>
+
+        <div class="control-group">
+            <h3><i class="icon">🎨</i> لوحة الألوان</h3>
+            <div class="color-settings-list">
+                <div class="color-row"><span>الفتحة:</span><input type="color" id="fatha" value="#e74c3c"></div>
+                <div class="color-row"><span>الضمة:</span><input type="color" id="damma" value="#3498db"></div>
+                <div class="color-row"><span>الكسرة:</span><input type="color" id="kasra" value="#f1c40f"></div>
+                <div class="color-row"><span>السكون:</span><input type="color" id="sukun" value="#95a5a6"></div>
+                <div class="color-row"><span>شدة + فتح:</span><input type="color" id="sh_fatha" value="#c0392b"></div>
+                <div class="color-row"><span>شدة + ضم:</span><input type="color" id="sh_damma" value="#2980b9"></div>
+                <div class="color-row"><span>شدة + كسر:</span><input type="color" id="sh_kasra" value="#d35400"></div>
+                <div class="color-row"><span>تنوين فتح:</span><input type="color" id="t_fatha" value="#27ae60"></div>
+                <div class="color-row"><span>تنوين ضم:</span><input type="color" id="t_damma" value="#2ecc71"></div>
+                <div class="color-row"><span>تنوين كسر:</span><input type="color" id="t_kasra" value="#e67e22"></div>
+                <div class="color-row"><span>حروف المد:</span><input type="color" id="mad" value="#9b59b6"></div>
+                <div class="color-row"><span>لون النص:</span><input type="color" id="baseText" value="#2c3e50"></div>
+            </div>
+            <button onclick="saveSettings()" class="btn btn-secondary w-100 mt-15">حفظ الألوان ⚙️</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="top-bar no-print">
+            <div class="theme-selector">
+                <label style="font-size: 0.85rem; font-weight: bold; margin-left: 5px;">شكل السبورة:</label>
+                <select id="bgSelector" onchange="changeBackground()" class="btn" style="background: white; color: #333; border: 1px solid #ccc; padding: 5px;">
+                    <option value="default">⚪ افتراضي</option>
+                    <option value="chalkboard">🍏 سبورة خضراء</option>
+                    <option value="notebook">📝 دفتر مسطر</option>
+                    <option value="parchment">📜 ورق قديم</option>
+                    <option value="darkboard">🌑 سبورة سوداء</option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button id="nightModeBtn" class="btn btn-gray">🌓 وضع ليلي</button>
+                
+                <button onclick="document.getElementById('imageInput').click()" class="btn btn-secondary">صورة 📷</button>
+                <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="handleImage(event)">
+                
+                <button id="speakBtn" onclick="speakText()" class="btn btn-orange">استماع 🔊</button>
+                <button id="recordBtn" onclick="toggleRecording()" class="btn btn-red">تسجيل 🎤</button>
+                
+                <button onclick="saveToArchive()" class="btn btn-green">حفظ 💾</button>
+                <button onclick="copyToWord()" class="btn btn-gray">نسخ 📋</button>
+                <button onclick="openIndependent()" class="btn btn-blue">نافذة 📄</button>
+                <button onclick="window.print()" class="btn btn-red">طباعة 🖨️</button>
+            </div>
+        </header>
+
+        <section class="editor-section">
+            <textarea id="mainInput" class="no-print" placeholder="اكتب النص هنا أو ارفع صورة..."></textarea>
+            <div class="display-container">
+                <div class="paper-header no-print" style="text-align:center; font-weight:bold; padding:10px; color:var(--primary);">لوحة العرض التعليمية</div>
+                <div id="displayArea" contenteditable="true" dir="rtl"></div>
+            </div>
+        </section>
+
+        <section class="archive-section no-print">
+            <div class="section-title" style="margin-bottom:15px; font-weight:bold; font-size:1.1rem; border-right: 4px solid var(--primary); padding-right: 10px;">📂 أرشيف النصوص والتسجيلات</div>
+            <div id="archiveContainer" class="archive-grid"></div>
+        </section>
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
